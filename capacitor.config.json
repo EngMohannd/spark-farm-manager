@@ -1,0 +1,9 @@
+{
+  "appId": "ps.spark.farmmanager",
+  "appName": "المشروع الزراعي SPARK",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

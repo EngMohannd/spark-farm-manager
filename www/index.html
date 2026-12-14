@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>المشروع الزراعي SPARK — الإدارة المالية</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #065f46;
+      --primary-dark: #064e3b;
+      --primary-light: #d1fae5;
+      --accent: #0284c7;
+      --accent-light: #e0f2fe;
+      --warning: #b45309;
+      --warning-light: #fef3c7;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --purple: #6d28d9;
+      --purple-light: #ede9fe;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(78px + var(--safe-bottom));
+    }
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 18px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(6, 78, 59, 0.22);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      opacity: 0.88;
+    }
+    .badge-offline {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    /* Desktop Nav */
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .desktop-nav button {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .desktop-nav button.active {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero Balance Card */
+    .hero-card {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-label {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hero-value {
+      font-size: 30px;
+      font-weight: 900;
+      margin: 6px 0;
+      letter-spacing: -0.5px;
+      direction: ltr;
+      text-align: right;
+    }
+    .hero-value.negative { color: #fca5a5; }
+    .hero-value.positive { color: #6ee7b7; }
+    .hero-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      background: rgba(255,255,255,0.06);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+    .status-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .status-pill.neg { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .status-pill.pos { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .kpi-title {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .kpi-num {
+      font-size: 19px;
+      font-weight: 900;
+      direction: ltr;
+      text-align: right;
+    }
+    .kpi-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Audit Grid */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .audit-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .audit-item .label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .audit-item .val { font-size: 17px; font-weight: 900; margin: 4px 0; direction: ltr; text-align: right; }
+    .audit-item .desc { font-size: 11px; color: var(--text-muted); }
+
+    /* Charts */
+    .bar-row { margin-bottom: 10px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Forms & Quick Chips */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .sub-tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 6px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+    }
+    .sub-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:active { transform: scale(0.96); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .calc-preview {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-radius: 11px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Filter Bar & Tables */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-bar input { flex: 1; min-width: 170px; }
+    .filter-bar select { min-width: 130px; }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fff;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 800;
+      text-align: right;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .num-cell { font-weight: 800; direction: ltr; text-align: right; white-space: nowrap; }
+    .actions-cell { white-space: nowrap; display: flex; gap: 4px; }
+
+    /* Bottom Mobile Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+      z-index: 50;
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .bottom-nav button {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .bottom-nav button .ico { font-size: 18px; line-height: 1.1; }
+    .bottom-nav button.active { color: var(--primary); font-weight: 900; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .toast {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 120;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+      .bottom-nav { display: none; }
+      .desktop-nav { display: flex; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .form-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon">🌱</div>
+      <div>
+        <h1>المشروع الزراعي SPARK</h1>
+        <p>نظام الإدارة المالية والمحاسبية المتكامل</p>
+      </div>
+    </div>
+    <span class="badge-offline">يعمل أوفلاين 100%</span>
+  </div>
+  <nav class="desktop-nav" id="desktopNav">
+    <button class="active" data-tab="dashboard">لوحة التحكم</button>
+    <button data-tab="quickadd">+ إضافة جديدة</button>
+    <button data-tab="expenses">سجل المصاريف</button>
+    <button data-tab="sales">سجل المبيعات</button>
+    <button data-tab="fund">الصندوق والمساهمات</button>
+  </nav>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main class="container">
+
+  <!-- 1. DASHBOARD -->
+  <section id="tab-dashboard" class="section active">
+    <div class="hero-card">
+      <div class="hero-label">
+        <span>صافي الصندوق النقدي الفعلي (شامل المساهمة الشخصية)</span>
+        <span id="cashStatusPill" class="status-pill neg">عجز نقدي</span>
+      </div>
+      <div id="heroCashNet" class="hero-value negative">-297.00 ₪</div>
+      <div class="hero-sub">
+        المعادلة: مقبوضات الصندوق (<span id="fHeroFund">7,966.00</span>) + مساهمات شخصية (<span id="fHeroContrib">500.00</span>) − المصاريف (<span id="fHeroExp">8,763.00</span>)
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">مقبوضات الصندوق</div>
+        <div id="kpiFund" class="kpi-num" style="color: var(--primary);">7,966.00 ₪</div>
+        <div id="kpiFundCount" class="kpi-meta">37 دفعة مرحلة</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">إجمالي المصاريف</div>
+        <div id="kpiExpenses" class="kpi-num" style="color: var(--danger);">8,763.00 ₪</div>
+        <div id="kpiExpensesCount" class="kpi-meta">76 بند مصروف</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">إجمالي المبيعات</div>
+        <div id="kpiSales" class="kpi-num" style="color: var(--accent);">7,498.03 ₪</div>
+        <div id="kpiSalesQty" class="kpi-meta">65 عملية | 1,160.90 كغ</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">مساهمات شخصية</div>
+        <div id="kpiContrib" class="kpi-num" style="color: var(--purple);">500.00 ₪</div>
+        <div id="kpiContribCount" class="kpi-meta">شراء مباشر خارج الصندوق</div>
+      </div>
+    </div>
+
+    <!-- Accounting Audit Breakdown -->
+    <div class="card">
+      <div class="card-title">
+        <span>التدقيق المحاسبي ومنع الازدواجية</span>
+        <span class="tag" style="background: var(--primary-light); color: var(--primary-dark);">مدقق 100%</span>
+      </div>
+      <div class="audit-grid">
+        <div class="audit-item">
+          <div class="label">صافي الصندوق الدفتري</div>
+          <div id="auditBookNet" class="val" style="color: var(--danger);">-797.00 ₪</div>
+          <div class="desc">مقبوضات الصندوق − إجمالي المصاريف (قبل المساهمة الشخصية)</div>
+        </div>
+        <div class="audit-item">
+          <div class="label">صافي التشغيل الفعلي</div>
+          <div id="auditOpNet" class="val" style="color: var(--warning);">-1,264.97 ₪</div>
+          <div class="desc">إجمالي مبيعات المحاصيل − إجمالي المصاريف</div>
+        </div>
+        <div class="audit-item">
+          <div class="label">فارق الترحيل (الصندوق − المبيعات)</div>
+          <div id="auditTransferDiff" class="val" style="color: var(--accent);">+467.97 ₪</div>
+          <div class="desc">مبالغ مودعة بالصندوق تزيد عن فواتير المحاصيل المسجلة</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crop Sales Breakdown -->
+    <div class="card">
+      <div class="card-title">
+        <span>توزيع المبيعات حسب المحصول</span>
+        <span id="cropTotalWeightBadge" class="tag">1,160.90 كغ</span>
+      </div>
+      <div id="cropBarsContainer"></div>
+    </div>
+
+    <!-- Expense Categories Breakdown -->
+    <div class="card">
+      <div class="card-title">
+        <span>توزيع المصاريف حسب الفئة</span>
+        <span id="expTotalBadge" class="tag">8,763.00 ₪</span>
+      </div>
+      <div id="expenseBarsContainer"></div>
+    </div>
+  </section>
+
+  <!-- 2. QUICK ADD -->
+  <section id="tab-quickadd" class="section">
+    <div class="sub-tabs" id="addSubTabs">
+      <button class="sub-tab-btn active" data-sub="add-expense">+ مصروف</button>
+      <button class="sub-tab-btn" data-sub="add-sale">+ مبيعات</button>
+      <button class="sub-tab-btn" data-sub="add-fund">+ صندوق</button>
+      <button class="sub-tab-btn" data-sub="add-contrib">+ مساهمة</button>
+    </div>
+
+    <!-- Add Expense Form -->
+    <div id="add-expense" class="card add-panel">
+      <div class="card-title"><span>إضافة مصروف جديد</span></div>
+      <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 700;">اختصارات سريعة لبنود متكررة:</div>
+      <div class="chips-wrap" id="quickExpenseChips"></div>
+      <form id="expenseForm" class="form-grid">
+        <div class="form-group">
+          <label>بيان المصروف *</label>
+          <input type="text" id="expTitle" class="form-control" placeholder="مثال: شتل خيار / مبيد عناكب / بدل مواصلات" required />
+        </div>
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label>المبلغ (شيكل ₪) *</label>
+            <input type="number" step="0.01" min="0.1" id="expAmount" class="form-control" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label>التصنيف</label>
+            <select id="expCategory" class="form-control">
+              <option value="شتلات وبذور">شتلات وبذور</option>
+              <option value="مبيدات ووقاية">مبيدات ووقاية</option>
+              <option value="أسمدة ومغذيات">أسمدة ومغذيات</option>
+              <option value="شبكات ري">شبكات ري</option>
+              <option value="عمالة ومواصلات">عمالة ومواصلات</option>
+              <option value="مستلزمات عامة">مستلزمات عامة</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="expDate" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ المصروف وخصمه من الصندوق</button>
+      </form>
+    </div>
+
+    <!-- Add Sale Form -->
+    <div id="add-sale" class="card add-panel" style="display:none;">
+      <div class="card-title"><span>تسجيل عملية بيع محصول</span></div>
+      <form id="saleForm" class="form-grid">
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label>المحصول *</label>
+            <select id="saleCrop" class="form-control">
+              <option value="خيار">خيار</option>
+              <option value="بندورة">بندورة</option>
+              <option value="باذنجان">باذنجان</option>
+              <option value="فلفل">فلفل</option>
+              <option value="ملفوف">ملفوف</option>
+              <option value="شطة خضرة">شطة خضرة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>التاريخ *</label>
+            <input type="date" id="saleDate" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label>الكمية (كغ) *</label>
+            <input type="number" step="0.01" min="0.05" id="saleQty" class="form-control" placeholder="0.0" required />
+          </div>
+          <div class="form-group">
+            <label>سعر الكيلو (شيكل ₪) *</label>
+            <input type="number" step="0.01" min="0.1" id="salePrice" class="form-control" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="calc-preview">
+          <span>الإجمالي المحسوب تلقائياً:</span>
+          <span id="saleAutoTotal" style="font-size: 18px; direction: ltr;">0.00 ₪</span>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="saleAlsoFund" checked style="width:18px; height:18px;" />
+          <label for="saleAlsoFund" style="margin:0; cursor:pointer;">ترحيل المبلغ تلقائياً إلى مقبوضات الصندوق</label>
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ عملية البيع</button>
+      </form>
+    </div>
+
+    <!-- Add Fund Form -->
+    <div id="add-fund" class="card add-panel" style="display:none;">
+      <div class="card-title"><span>إضافة دفعة إلى صندوق المشروع</span></div>
+      <form id="fundForm" class="form-grid">
+        <div class="form-group">
+          <label>البيان *</label>
+          <input type="text" id="fundTitle" class="form-control" placeholder="مثال: رأس المال - 15 ديسمبر" required />
+        </div>
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label>المبلغ (شيكل ₪) *</label>
+            <input type="number" step="0.01" min="0.1" id="fundAmount" class="form-control" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label>التاريخ</label>
+            <input type="date" id="fundDate" class="form-control" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">إضافة للصندوق</button>
+      </form>
+    </div>
+
+    <!-- Add Personal Contribution Form -->
+    <div id="add-contrib" class="card add-panel" style="display:none;">
+      <div class="card-title"><span>إضافة مساهمة شخصية (شراء مباشر)</span></div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:0;">تُوثّق المساهمة الشخصية لتغطية مشتريات مباشرة وتُضاف لصافي الصندوق الفعلي دون خلطها بمبيعات المحاصيل.</p>
+      <form id="contribForm" class="form-grid">
+        <div class="form-group">
+          <label>بيان المساهمة / المشتريات المباشرة *</label>
+          <input type="text" id="contribTitle" class="form-control" placeholder="مثال: شراء مبيد / مستلزمات مباشرة" required />
+        </div>
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label>المبلغ (شيكل ₪) *</label>
+            <input type="number" step="0.01" min="0.1" id="contribAmount" class="form-control" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label>التاريخ</label>
+            <input type="date" id="contribDate" class="form-control" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ المساهمة الشخصية</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. EXPENSES LIST -->
+  <section id="tab-expenses" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>سجل المصاريف والمستلزمات</span>
+        <span id="expFilteredSum" class="tag" style="background: var(--danger-light); color: var(--danger);">8,763.00 ₪</span>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="expSearch" class="form-control" placeholder="ابحث في المصاريف..." />
+        <select id="expCatFilter" class="form-control">
+          <option value="ALL">كل التصنيفات</option>
+          <option value="شتلات وبذور">شتلات وبذور</option>
+          <option value="مبيدات ووقاية">مبيدات ووقاية</option>
+          <option value="أسمدة ومغذيات">أسمدة ومغذيات</option>
+          <option value="شبكات ري">شبكات ري</option>
+          <option value="عمالة ومواصلات">عمالة ومواصلات</option>
+          <option value="مستلزمات عامة">مستلزمات عامة</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>البيان</th>
+              <th>التصنيف</th>
+              <th>المبلغ</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="expensesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SALES LIST -->
+  <section id="tab-sales" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>سجل مبيعات المحاصيل</span>
+        <span id="salesFilteredSum" class="tag" style="background: var(--accent-light); color: var(--accent);">7,498.03 ₪</span>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="salesSearch" class="form-control" placeholder="ابحث بالتاريخ أو المحصول..." />
+        <select id="salesCropFilter" class="form-control">
+          <option value="ALL">كل المحاصيل</option>
+          <option value="خيار">خيار</option>
+          <option value="بندورة">بندورة</option>
+          <option value="باذنجان">باذنجان</option>
+          <option value="فلفل">فلفل</option>
+          <option value="ملفوف">ملفوف</option>
+          <option value="شطة خضرة">شطة خضرة</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المحصول</th>
+              <th>التاريخ</th>
+              <th>الكمية</th>
+              <th>السعر</th>
+              <th>الإجمالي</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="salesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FUND, CONTRIBUTIONS & BACKUP -->
+  <section id="tab-fund" class="section">
+    <!-- Personal Contributions Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>المساهمات الشخصية (شراء مباشر)</span>
+        <span id="contribTableSum" class="tag" style="background: var(--purple-light); color: var(--purple);">500.00 ₪</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>البيان</th>
+              <th>المبلغ</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="contribTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Fund Receipts Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>مقبوضات صندوق المشروع (37 دفعة)</span>
+        <span id="fundTableSum" class="tag" style="background: var(--primary-light); color: var(--primary-dark);">7,966.00 ₪</span>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="fundSearch" class="form-control" placeholder="ابحث في دفعات الصندوق..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>البيان</th>
+              <th>المبلغ</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="fundTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Backup & Export -->
+    <div class="card">
+      <div class="card-title"><span>التصدير والنسخ الاحتياطي</span></div>
+      <div class="form-grid two-col">
+        <button type="button" class="btn btn-primary" onclick="exportCSV()">تصدير تقرير Excel / CSV</button>
+        <button type="button" class="btn btn-secondary" onclick="exportJSON()">حفظ نسخة احتياطية JSON</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          استعادة من ملف JSON
+          <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+        <button type="button" class="btn btn-danger" onclick="resetToDefault()">استعادة بيانات الملف الأصلي</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Navigation for Mobile -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="active" data-tab="dashboard"><span class="ico">📊</span><span>الرئيسية</span></button>
+  <button data-tab="quickadd"><span class="ico">➕</span><span>إضافة</span></button>
+  <button data-tab="expenses"><span class="ico">🧾</span><span>المصاريف</span></button>
+  <button data-tab="sales"><span class="ico">🥒</span><span>المبيعات</span></button>
+  <button data-tab="fund"><span class="ico">💰</span><span>الصندوق</span></button>
+</nav>
+
+<!-- Edit Modal -->
+<div id="editModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-title">
+      <span id="editModalTitle">تعديل السجل</span>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="closeEditModal()">✕</button>
+    </div>
+    <form id="editForm" class="form-grid">
+      <input type="hidden" id="editType" />
+      <input type="hidden" id="editId" />
+      <div id="editFieldsContainer" class="form-grid"></div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Export Fallback Modal for Android WebView -->
+<div id="exportModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-title">
+      <span>تصدير البيانات (نسخ / مشاركة)</span>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('exportModalBackdrop').classList.remove('open')">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--text-muted); margin-top:0;">تم تجهيز التقرير بالكامل. يمكنك نسخه أو مشاركته مباشرة:</p>
+    <textarea id="exportTextArea" class="form-control" rows="7" readonly style="font-size:11.5px; direction:ltr;"></textarea>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button type="button" class="btn btn-primary" onclick="copyExportText()">نسخ النص للحافظة</button>
+      <button type="button" class="btn btn-secondary" onclick="shareExportText()">مشاركة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'spark_farm_v5_apk_data';
+const DEFAULT_DATA = {"sales": [{"id": "s1", "crop": "خيار", "date": "2026-04-04", "qty": 26, "price": 14.7, "total": 382.0}, {"id": "s2", "crop": "خيار", "date": "2026-04-08", "qty": 22, "price": 13.18, "total": 290.0}, {"id": "s3", "crop": "خيار", "date": "2026-04-12", "qty": 44, "price": 15.45, "total": 680.0}, {"id": "s4", "crop": "خيار", "date": "2026-04-16", "qty": 27, "price": 9.63, "total": 260.0}, {"id": "s5", "crop": "خيار", "date": "2026-04-20", "qty": 21, "price": 9.0, "total": 189.0}, {"id": "s6", "crop": "خيار", "date": "2026-04-24", "qty": 22, "price": 11.8, "total": 260.0}, {"id": "s7", "crop": "خيار", "date": "2026-04-27", "qty": 18, "price": 11.67, "total": 210.06}, {"id": "s8", "crop": "خيار", "date": "2026-05-01", "qty": 22, "price": 10.9, "total": 240.0}, {"id": "s9", "crop": "خيار", "date": "2026-05-04", "qty": 18.5, "price": 8.1, "total": 150.0}, {"id": "s10", "crop": "خيار", "date": "2026-05-08", "qty": 19, "price": 5.9, "total": 112.0}, {"id": "s11", "crop": "خيار", "date": "2026-05-12", "qty": 11, "price": 8.18, "total": 90.0}, {"id": "s12", "crop": "خيار", "date": "2026-05-16", "qty": 15, "price": 9.3, "total": 140.0}, {"id": "s13", "crop": "خيار", "date": "2026-05-19", "qty": 11, "price": 10.0, "total": 110.0}, {"id": "s14", "crop": "خيار", "date": "2026-05-22", "qty": 10, "price": 10.0, "total": 100.0}, {"id": "s15", "crop": "خيار", "date": "2026-05-26", "qty": 12, "price": 9.0, "total": 108.0}, {"id": "s16", "crop": "خيار", "date": "2026-05-29", "qty": 10, "price": 9.0, "total": 90.0}, {"id": "s17", "crop": "خيار", "date": "2026-06-02", "qty": 11, "price": 4.5, "total": 49.5}, {"id": "s18", "crop": "خيار", "date": "2026-06-05", "qty": 15, "price": 7.2, "total": 108.0}, {"id": "s19", "crop": "خيار", "date": "2026-07-14", "qty": 18.7, "price": 5.45, "total": 101.0}, {"id": "s20", "crop": "خيار", "date": "2026-07-19", "qty": 15, "price": 5.4, "total": 81.0}, {"id": "s21", "crop": "خيار", "date": "2026-07-23", "qty": 33, "price": 4.54, "total": 149.82}, {"id": "s22", "crop": "خيار", "date": "2026-07-26", "qty": 15, "price": 5.4, "total": 81.0}, {"id": "s23", "crop": "خيار", "date": "2026-07-29", "qty": 16, "price": 6.0, "total": 96.0}, {"id": "s24", "crop": "خيار", "date": "2026-08-04", "qty": 14.5, "price": 5.45, "total": 79.03}, {"id": "s25", "crop": "خيار", "date": "2026-08-08", "qty": 11, "price": 5.0, "total": 55.0}, {"id": "s26", "crop": "خيار", "date": "2026-08-16", "qty": 8, "price": 3.36, "total": 26.88}, {"id": "s27", "crop": "خيار", "date": "2026-09-10", "qty": 8, "price": 5.0, "total": 40.0}, {"id": "s28", "crop": "خيار", "date": "2026-09-12", "qty": 10, "price": 6.0, "total": 60.0}, {"id": "s29", "crop": "خيار", "date": "2026-09-25", "qty": 8, "price": 3.5, "total": 28.0}, {"id": "s30", "crop": "بندورة", "date": "2026-05-23", "qty": 35.4, "price": 9.6, "total": 340.0}, {"id": "s31", "crop": "بندورة", "date": "2026-05-26", "qty": 35, "price": 9.71, "total": 340.0}, {"id": "s32", "crop": "بندورة", "date": "2026-05-29", "qty": 30, "price": 8.0, "total": 240.0}, {"id": "s33", "crop": "بندورة", "date": "2026-06-02", "qty": 29, "price": 5.0, "total": 145.0}, {"id": "s34", "crop": "بندورة", "date": "2026-06-05", "qty": 39.8, "price": 5.0, "total": 199.0}, {"id": "s35", "crop": "بندورة", "date": "2026-06-10", "qty": 48, "price": 6.5, "total": 312.0}, {"id": "s36", "crop": "بندورة", "date": "2026-06-15", "qty": 35, "price": 6.0, "total": 210.0}, {"id": "s37", "crop": "بندورة", "date": "2026-06-19", "qty": 11, "price": 5.0, "total": 55.0}, {"id": "s38", "crop": "بندورة", "date": "2026-07-04", "qty": 13, "price": 4.0, "total": 52.0}, {"id": "s39", "crop": "بندورة", "date": "2026-07-09", "qty": 15, "price": 5.0, "total": 75.0}, {"id": "s40", "crop": "بندورة", "date": "2026-07-14", "qty": 10, "price": 5.0, "total": 50.0}, {"id": "s41", "crop": "بندورة", "date": "2026-12-07", "qty": 14, "price": 12.14, "total": 170.0}, {"id": "s42", "crop": "فلفل", "date": "2026-05-26", "qty": 7.5, "price": 22.0, "total": 165.0}, {"id": "s43", "crop": "فلفل", "date": "2026-05-29", "qty": 3.5, "price": 20.0, "total": 70.0}, {"id": "s44", "crop": "فلفل", "date": "2026-06-05", "qty": 2.2, "price": 14.0, "total": 30.8}, {"id": "s45", "crop": "فلفل", "date": "2026-07-05", "qty": 1, "price": 5.0, "total": 5.0}, {"id": "s46", "crop": "فلفل", "date": "2026-07-14", "qty": 3.9, "price": 5.0, "total": 19.5}, {"id": "s47", "crop": "فلفل", "date": "2026-07-26", "qty": 4, "price": 5.0, "total": 20.0}, {"id": "s48", "crop": "فلفل", "date": "2026-08-04", "qty": 3.5, "price": 5.0, "total": 17.5}, {"id": "s49", "crop": "فلفل", "date": "2026-08-16", "qty": 2, "price": 6.0, "total": 12.0}, {"id": "s50", "crop": "فلفل", "date": "2026-08-25", "qty": 1.5, "price": 10.0, "total": 15.0}, {"id": "s51", "crop": "ملفوف", "date": "2026-04-16", "qty": 9, "price": 8.3, "total": 75.0}, {"id": "s52", "crop": "ملفوف", "date": "2026-04-27", "qty": 6, "price": 5.0, "total": 30.0}, {"id": "s53", "crop": "ملفوف", "date": "2026-04-30", "qty": 23, "price": 3.6, "total": 83.0}, {"id": "s54", "crop": "باذنجان", "date": "2026-07-04", "qty": 20, "price": 1.25, "total": 25.0}, {"id": "s55", "crop": "باذنجان", "date": "2026-07-14", "qty": 38, "price": 1.0, "total": 38.0}, {"id": "s56", "crop": "باذنجان", "date": "2026-07-23", "qty": 50, "price": 1.0, "total": 50.0}, {"id": "s57", "crop": "باذنجان", "date": "2026-08-04", "qty": 32, "price": 1.0, "total": 32.0}, {"id": "s58", "crop": "باذنجان", "date": "2026-08-08", "qty": 20, "price": 1.65, "total": 33.0}, {"id": "s59", "crop": "باذنجان", "date": "2026-08-16", "qty": 27, "price": 1.5, "total": 40.5}, {"id": "s60", "crop": "باذنجان", "date": "2026-08-25", "qty": 37, "price": 1.64, "total": 60.68}, {"id": "s61", "crop": "باذنجان", "date": "2026-09-10", "qty": 51, "price": 1.66, "total": 84.66}, {"id": "s62", "crop": "شطة خضرة", "date": "2026-07-04", "qty": 4, "price": 2.5, "total": 10.0}, {"id": "s63", "crop": "شطة خضرة", "date": "2026-07-14", "qty": 3.8, "price": 1.5, "total": 5.7}, {"id": "s64", "crop": "شطة خضرة", "date": "2026-07-26", "qty": 1.6, "price": 4.0, "total": 6.4}, {"id": "s65", "crop": "شطة خضرة", "date": "2026-08-25", "qty": 2.5, "price": 6.0, "total": 15.0}], "expenses": [{"id": "e1", "title": "اكياس نايلون", "amount": 22, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e2", "title": "دفتر طلبيات + قلم", "amount": 11, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e3", "title": "سكر + خميرة", "amount": 16, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e4", "title": "بدايات خط ري", "amount": 10, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e5", "title": "بدل مواصلات المهندس", "amount": 200, "category": "عمالة ومواصلات", "date": "2026-04-01"}, {"id": "e6", "title": "محبس لخط الري", "amount": 4, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e7", "title": "كيلو نايلون", "amount": 25, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e8", "title": "سكر + خميرة + سائل جلي", "amount": 66, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e9", "title": "بدل مواصلات للمهندس", "amount": 200, "category": "عمالة ومواصلات", "date": "2026-04-01"}, {"id": "e10", "title": "شتل فلفل", "amount": 200, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e11", "title": "مقص لنبات البندورة", "amount": 20, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e12", "title": "سوبر فوسفات الكالسيوم", "amount": 100, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e13", "title": "روجور أزرق مبيد حشرات", "amount": 200, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e14", "title": "2 جردل سعة 10 لتر", "amount": 65, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e15", "title": "3 بداية خط الري + تفلون", "amount": 8, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e16", "title": "وقية كركم", "amount": 10, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e17", "title": "شتل فلفل عدد 40 خط جديد وبدل فاقد", "amount": 40, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e18", "title": "شتل باذنجان عدد 250", "amount": 500, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e19", "title": "20 غرام افسكت", "amount": 80, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e20", "title": "20 غرام برات", "amount": 20, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e21", "title": "10 لصق للحشرات", "amount": 50, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e22", "title": "شتل باذنجان عدد 50", "amount": 100, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e23", "title": "50 كيلو حلف حيواني (بديل عن الزبل)", "amount": 200, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e24", "title": "بدل مواصلات", "amount": 25, "category": "عمالة ومواصلات", "date": "2026-04-01"}, {"id": "e25", "title": "شتل فلفل + باذنجان", "amount": 280, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e26", "title": "لفة خيوط لتعليق الشتل", "amount": 100, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e27", "title": "بدايات خط ري + 2 محبس خط ري", "amount": 13, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e28", "title": "سكر 2k", "amount": 10, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e29", "title": "محابس خط ري عدد 2", "amount": 10, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e30", "title": "تفلون + تب لاصق", "amount": 13, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e31", "title": "سائل جلي مستلزمات المبيدات الحشرية", "amount": 11, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e32", "title": "مساهمة في ترميم سور وإنشاء بوابة للمؤسسة", "amount": 320, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e33", "title": "صندوق سائل جلي (عنصر مهم في عملية التعقيم)", "amount": 280, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e34", "title": "نايلون", "amount": 25, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e35", "title": "زردية", "amount": 25, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e36", "title": "طينة حمرة + أجار عمال رش طينة على سقف الدفيئة", "amount": 150, "category": "عمالة ومواصلات", "date": "2026-04-01"}, {"id": "e37", "title": "خشب مشطاح", "amount": 150, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e38", "title": "لاصقات للحشرات", "amount": 45, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e39", "title": "سكر + خميرة", "amount": 85, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e40", "title": "روجر مبيد حشرات", "amount": 100, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e41", "title": "در زبان مبيد حشرات", "amount": 100, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e42", "title": "تب لاصق", "amount": 5, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e43", "title": "بدايات خط + تفلون", "amount": 19, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e44", "title": "شتل خيار", "amount": 650, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e45", "title": "محبس خط ري عدد 2", "amount": 20, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e46", "title": "تحويلة خط مياه نص انش الى ثلاث أرباع انش", "amount": 10, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e47", "title": "لاصقات للحشرات", "amount": 50, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e48", "title": "جردل لنقل المياه + تب لاصق", "amount": 46, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e49", "title": "شتل خيار بدل فاقد", "amount": 80, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e50", "title": "سردين (للتسميد)", "amount": 150, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e51", "title": "تكاليف تركيب شفاط التهوية", "amount": 635, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e52", "title": "مقص لتقليم أوراق النبات", "amount": 15, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e53", "title": "جردل لتخزين الأسمدة", "amount": 35, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e54", "title": "ثوم مستلزمات للمبيدات الحشرية", "amount": 15, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e55", "title": "تحويلة مياه عدد 2", "amount": 20, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e56", "title": "تب لاصق", "amount": 10, "category": "شبكات ري", "date": "2026-04-01"}, {"id": "e57", "title": "طينة حمرة + عمال لدهن سقف الدفيئة", "amount": 210, "category": "عمالة ومواصلات", "date": "2026-04-01"}, {"id": "e58", "title": "لاصقات للحشرات", "amount": 55, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e59", "title": "سكسرين (حديد)", "amount": 290, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e60", "title": "تيتان مبيد حشري نص لتر", "amount": 125, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e61", "title": "در زبان مبيد حشري", "amount": 270, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e62", "title": "نايلون", "amount": 30, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e63", "title": "إيجار عامل (تسحيل نبات الخيار)", "amount": 100, "category": "عمالة ومواصلات", "date": "2026-04-01"}, {"id": "e64", "title": "2 ك ثلاثي فوسفات الكالسيوم", "amount": 80, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e65", "title": "دفتر طلبيات", "amount": 15, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e66", "title": "شتل خيار", "amount": 720, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e67", "title": "مقص أغصان", "amount": 30, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e68", "title": "نايلون", "amount": 12, "category": "مستلزمات عامة", "date": "2026-04-01"}, {"id": "e69", "title": "مبيد حشري للعناكب الحمراء", "amount": 50, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e70", "title": "فيرتمك ابامكتين مبيد حشري للعناكب الحمراء", "amount": 100, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e71", "title": "رشة دواء علاج ذبول النبات", "amount": 85, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e72", "title": "مبيد حشري للعناكب الحمراء", "amount": 160, "category": "مبيدات ووقاية", "date": "2026-04-01"}, {"id": "e73", "title": "بذور فجل", "amount": 15, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e74", "title": "شتل خيار", "amount": 700, "category": "شتلات وبذور", "date": "2026-04-01"}, {"id": "e75", "title": "سردين + صابون نابلسية", "amount": 52, "category": "أسمدة ومغذيات", "date": "2026-04-01"}, {"id": "e76", "title": "نايلون", "amount": 15, "category": "مستلزمات عامة", "date": "2026-04-01"}], "fund": [{"id": "f1", "title": "رأس المال - 4 أبريل", "amount": 384, "date": "2026-04-04"}, {"id": "f2", "title": "رأس المال - 8 أبريل", "amount": 290, "date": "2026-04-08"}, {"id": "f3", "title": "رأس المال - 12 أبريل", "amount": 680, "date": "2026-04-12"}, {"id": "f4", "title": "رأس المال - 16 أبريل", "amount": 335, "date": "2026-04-16"}, {"id": "f5", "title": "رأس المال - 20 أبريل", "amount": 190, "date": "2026-04-20"}, {"id": "f6", "title": "رأس المال - 24 أبريل", "amount": 260, "date": "2026-04-24"}, {"id": "f7", "title": "رأس المال - 27 أبريل", "amount": 240, "date": "2026-04-27"}, {"id": "f8", "title": "رأس المال - 30 أبريل", "amount": 83, "date": "2026-04-30"}, {"id": "f9", "title": "رأس المال - 1 مايو", "amount": 240, "date": "2026-05-01"}, {"id": "f10", "title": "رأس المال - 4 مايو", "amount": 150, "date": "2026-05-04"}, {"id": "f11", "title": "رأس المال - 8 مايو", "amount": 112, "date": "2026-05-08"}, {"id": "f12", "title": "رأس المال - 12 مايو", "amount": 90, "date": "2026-05-12"}, {"id": "f13", "title": "رأس المال - 16 مايو", "amount": 140, "date": "2026-05-16"}, {"id": "f14", "title": "رأس المال - 19 مايو", "amount": 110, "date": "2026-05-19"}, {"id": "f15", "title": "رأس المال - 22 مايو", "amount": 100, "date": "2026-05-22"}, {"id": "f16", "title": "رأس المال - 23 مايو", "amount": 340, "date": "2026-05-23"}, {"id": "f17", "title": "رأس المال - 26 مايو", "amount": 614, "date": "2026-05-26"}, {"id": "f18", "title": "رأس المال - 29 مايو", "amount": 400, "date": "2026-05-29"}, {"id": "f19", "title": "رأس المال - يونيو", "amount": 190, "date": "2026-06-02"}, {"id": "f20", "title": "رأس المال - 5 يونيو", "amount": 338, "date": "2026-06-05"}, {"id": "f21", "title": "رأس المال - 10 يونيو", "amount": 312, "date": "2026-06-10"}, {"id": "f22", "title": "رأس المال - 15 يونيو", "amount": 210, "date": "2026-06-15"}, {"id": "f23", "title": "رأس المال - 19 يونيو", "amount": 55, "date": "2026-06-19"}, {"id": "f24", "title": "رأس المال - يوليو", "amount": 92, "date": "2026-07-04"}, {"id": "f25", "title": "رأس المال - يوليو (دفعة 2)", "amount": 575, "date": "2026-07-09"}, {"id": "f26", "title": "رأس المال - 14 يوليو", "amount": 214, "date": "2026-07-14"}, {"id": "f27", "title": "رأس المال - 19 يوليو", "amount": 80, "date": "2026-07-19"}, {"id": "f28", "title": "رأس المال - 23 يوليو", "amount": 200, "date": "2026-07-23"}, {"id": "f29", "title": "رأس المال - 26 يوليو", "amount": 106, "date": "2026-07-26"}, {"id": "f30", "title": "رأس المال - 29 يوليو", "amount": 96, "date": "2026-07-29"}, {"id": "f31", "title": "رأس المال - 4 أغسطس", "amount": 128, "date": "2026-08-04"}, {"id": "f32", "title": "رأس المال - 8 أغسطس", "amount": 88, "date": "2026-08-08"}, {"id": "f33", "title": "رأس المال - 16 أغسطس", "amount": 79, "date": "2026-08-16"}, {"id": "f34", "title": "رأس المال - 25 أغسطس", "amount": 90, "date": "2026-08-25"}, {"id": "f35", "title": "رأس المال - 10 سبتمبر", "amount": 125, "date": "2026-09-10"}, {"id": "f36", "title": "رأس المال - 12 سبتمبر", "amount": 60, "date": "2026-09-12"}, {"id": "f37", "title": "رأس المال - 7 ديسمبر", "amount": 170, "date": "2026-12-07"}], "contributions": [{"id": "c1", "title": "سكسرين (حديد) — شراء مباشر", "amount": 290, "date": "2026-07-01"}, {"id": "c2", "title": "تيتان مبيد حشري نص لتر — شراء مباشر", "amount": 125, "date": "2026-07-01"}, {"id": "c3", "title": "فرق سعر در زبان مبيد حشري — شراء مباشر", "amount": 85, "date": "2026-07-01"}]};
+
+const QUICK_EXPENSES = [
+  { title: 'شتل خيار', cat: 'شتلات وبذور' },
+  { title: 'شتل بندورة / فلفل', cat: 'شتلات وبذور' },
+  { title: 'مبيد حشري للعناكب', cat: 'مبيدات ووقاية' },
+  { title: 'لاصقات للحشرات', cat: 'مبيدات ووقاية' },
+  { title: 'سوبر فوسفات الكالسيوم', cat: 'أسمدة ومغذيات' },
+  { title: 'سكر + خميرة', cat: 'أسمدة ومغذيات' },
+  { title: 'محابس وبدايات خط ري', cat: 'شبكات ري' },
+  { title: 'نايلون وتب لاصق', cat: 'مستلزمات عامة' },
+  { title: 'إيجار عامل', cat: 'عمالة ومواصلات' },
+  { title: 'بدل مواصلات', cat: 'عمالة ومواصلات' },
+  { title: 'سائل جلي للتعقيم', cat: 'مبيدات ووقاية' }
+];
+
+let appData = loadData();
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.sales) && Array.isArray(parsed.expenses) && Array.isArray(parsed.fund)) {
+        if (!Array.isArray(parsed.contributions)) parsed.contributions = JSON.parse(JSON.stringify(DEFAULT_DATA.contributions));
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  renderAll();
+}
+
+function fmt(num) {
+  return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+}
+
+// Navigation
+function switchTab(tabId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  document.querySelectorAll('#desktopNav button, #bottomNav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tabId);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('#desktopNav button, #bottomNav button').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.querySelectorAll('#addSubTabs .sub-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#addSubTabs .sub-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.add-panel').forEach(p => p.style.display = 'none');
+    document.getElementById(btn.dataset.sub).style.display = 'block';
+  });
+});
+
+// Quick Expense Chips
+const chipsEl = document.getElementById('quickExpenseChips');
+QUICK_EXPENSES.forEach(item => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'chip';
+  b.textContent = '+ ' + item.title;
+  b.onclick = () => {
+    document.getElementById('expTitle').value = item.title;
+    document.getElementById('expCategory').value = item.cat;
+    document.getElementById('expAmount').focus();
+  };
+  chipsEl.appendChild(b);
+});
+
+// Default dates to today
+const todayStr = new Date().toISOString().split('T')[0];
+['expDate', 'saleDate', 'fundDate', 'contribDate'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.value = todayStr;
+});
+
+// Auto calculate sale total
+function updateSaleCalc() {
+  const q = parseFloat(document.getElementById('saleQty').value) || 0;
+  const p = parseFloat(document.getElementById('salePrice').value) || 0;
+  document.getElementById('saleAutoTotal').textContent = fmt(q * p) + ' ₪';
+}
+document.getElementById('saleQty').addEventListener('input', updateSaleCalc);
+document.getElementById('salePrice').addEventListener('input', updateSaleCalc);
+
+// Form Submissions
+document.getElementById('expenseForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = document.getElementById('expTitle').value.trim();
+  const amount = parseFloat(document.getElementById('expAmount').value);
+  const category = document.getElementById('expCategory').value;
+  const date = document.getElementById('expDate').value || todayStr;
+  if (!title || isNaN(amount) || amount <= 0) return;
+  appData.expenses.unshift({ id: 'e_' + Date.now(), title, amount: Number(amount.toFixed(2)), category, date });
+  saveData();
+  e.target.reset();
+  document.getElementById('expDate').value = todayStr;
+  showToast('تمت إضافة المصروف بنجاح ✓');
+});
+
+document.getElementById('saleForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const crop = document.getElementById('saleCrop').value;
+  const date = document.getElementById('saleDate').value || todayStr;
+  const qty = parseFloat(document.getElementById('saleQty').value);
+  const price = parseFloat(document.getElementById('salePrice').value);
+  if (isNaN(qty) || qty <= 0 || isNaN(price) || price <= 0) return;
+  const total = Number((qty * price).toFixed(2));
+  appData.sales.unshift({ id: 's_' + Date.now(), crop, date, qty, price, total });
+  if (document.getElementById('saleAlsoFund').checked) {
+    appData.fund.unshift({ id: 'f_' + Date.now(), title: 'مبيعات ' + crop + ' (' + date + ')', amount: total, date });
+  }
+  saveData();
+  e.target.reset();
+  document.getElementById('saleDate').value = todayStr;
+  updateSaleCalc();
+  showToast('تم تسجيل عملية البيع بنجاح ✓');
+});
+
+document.getElementById('fundForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = document.getElementById('fundTitle').value.trim();
+  const amount = parseFloat(document.getElementById('fundAmount').value);
+  const date = document.getElementById('fundDate').value || todayStr;
+  if (!title || isNaN(amount) || amount <= 0) return;
+  appData.fund.unshift({ id: 'f_' + Date.now(), title, amount: Number(amount.toFixed(2)), date });
+  saveData();
+  e.target.reset();
+  document.getElementById('fundDate').value = todayStr;
+  showToast('تمت إضافة الدفعة للصندوق ✓');
+});
+
+document.getElementById('contribForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = document.getElementById('contribTitle').value.trim();
+  const amount = parseFloat(document.getElementById('contribAmount').value);
+  const date = document.getElementById('contribDate').value || todayStr;
+  if (!title || isNaN(amount) || amount <= 0) return;
+  appData.contributions.unshift({ id: 'c_' + Date.now(), title, amount: Number(amount.toFixed(2)), date });
+  saveData();
+  e.target.reset();
+  document.getElementById('contribDate').value = todayStr;
+  showToast('تم توثيق المساهمة الشخصية ✓');
+});
+
+// Render Functions
+function renderDashboard() {
+  const totalFund = appData.fund.reduce((s, x) => s + Number(x.amount), 0);
+  const totalExp = appData.expenses.reduce((s, x) => s + Number(x.amount), 0);
+  const totalSales = appData.sales.reduce((s, x) => s + Number(x.total), 0);
+  const totalQty = appData.sales.reduce((s, x) => s + Number(x.qty), 0);
+  const totalContrib = appData.contributions.reduce((s, x) => s + Number(x.amount), 0);
+
+  const actualNet = totalFund + totalContrib - totalExp;
+  const bookNet = totalFund - totalExp;
+  const opNet = totalSales - totalExp;
+  const transferDiff = totalFund - totalSales;
+
+  const heroEl = document.getElementById('heroCashNet');
+  const pillEl = document.getElementById('cashStatusPill');
+  heroEl.textContent = (actualNet > 0 ? '+' : '') + fmt(actualNet) + ' ₪';
+  heroEl.className = 'hero-value ' + (actualNet >= 0 ? 'positive' : 'negative');
+  pillEl.textContent = actualNet >= 0 ? 'فائض نقدي' : 'عجز نقدي';
+  pillEl.className = 'status-pill ' + (actualNet >= 0 ? 'pos' : 'neg');
+
+  document.getElementById('fHeroFund').textContent = fmt(totalFund);
+  document.getElementById('fHeroContrib').textContent = fmt(totalContrib);
+  document.getElementById('fHeroExp').textContent = fmt(totalExp);
+
+  document.getElementById('kpiFund').textContent = fmt(totalFund) + ' ₪';
+  document.getElementById('kpiFundCount').textContent = appData.fund.length + ' دفعة مرحلة';
+  document.getElementById('kpiExpenses').textContent = fmt(totalExp) + ' ₪';
+  document.getElementById('kpiExpensesCount').textContent = appData.expenses.length + ' بند مصروف';
+  document.getElementById('kpiSales').textContent = fmt(totalSales) + ' ₪';
+  document.getElementById('kpiSalesQty').textContent = appData.sales.length + ' عملية | ' + fmt(totalQty) + ' كغ';
+  document.getElementById('kpiContrib').textContent = fmt(totalContrib) + ' ₪';
+  document.getElementById('kpiContribCount').textContent = appData.contributions.length + ' بنود شراء مباشر';
+
+  document.getElementById('auditBookNet').textContent = (bookNet > 0 ? '+' : '') + fmt(bookNet) + ' ₪';
+  document.getElementById('auditOpNet').textContent = (opNet > 0 ? '+' : '') + fmt(opNet) + ' ₪';
+  document.getElementById('auditTransferDiff').textContent = (transferDiff > 0 ? '+' : '') + fmt(transferDiff) + ' ₪';
+
+  // Crop Bars
+  document.getElementById('cropTotalWeightBadge').textContent = fmt(totalQty) + ' كغ';
+  const crops = ['خيار', 'بندورة', 'باذنجان', 'فلفل', 'ملفوف', 'شطة خضرة'];
+  const colors = ['#059669', '#dc2626', '#7c3aed', '#d97706', '#0284c7', '#16a34a'];
+  const cropWrap = document.getElementById('cropBarsContainer');
+  cropWrap.innerHTML = '';
+  crops.forEach((c, idx) => {
+    const rows = appData.sales.filter(x => x.crop === c);
+    const sumVal = rows.reduce((s, x) => s + Number(x.total), 0);
+    const sumKg = rows.reduce((s, x) => s + Number(x.qty), 0);
+    const pct = totalSales > 0 ? (sumVal / totalSales * 100) : 0;
+    cropWrap.innerHTML += `
+      <div class="bar-row">
+        <div class="bar-head">
+          <span>${c} <small style="color:var(--text-muted)">(${fmt(sumKg)} كغ)</small></span>
+          <span style="direction:ltr">${fmt(sumVal)} ₪ (${pct.toFixed(1)}%)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${colors[idx % colors.length]}"></div></div>
+      </div>`;
+  });
+
+  // Expense Category Bars
+  document.getElementById('expTotalBadge').textContent = fmt(totalExp) + ' ₪';
+  const cats = ['شتلات وبذور', 'مبيدات ووقاية', 'مستلزمات عامة', 'عمالة ومواصلات', 'أسمدة ومغذيات', 'شبكات ري'];
+  const catColors = ['#059669', '#dc2626', '#475569', '#d97706', '#0284c7', '#0d9488'];
+  const expWrap = document.getElementById('expenseBarsContainer');
+  expWrap.innerHTML = '';
+  cats.forEach((cat, idx) => {
+    const sumVal = appData.expenses.filter(x => x.category === cat).reduce((s, x) => s + Number(x.amount), 0);
+    const pct = totalExp > 0 ? (sumVal / totalExp * 100) : 0;
+    expWrap.innerHTML += `
+      <div class="bar-row">
+        <div class="bar-head">
+          <span>${cat}</span>
+          <span style="direction:ltr">${fmt(sumVal)} ₪ (${pct.toFixed(1)}%)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${catColors[idx % catColors.length]}"></div></div>
+      </div>`;
+  });
+}
+
+function renderExpenses() {
+  const q = document.getElementById('expSearch').value.trim().toLowerCase();
+  const cat = document.getElementById('expCatFilter').value;
+  const filtered = appData.expenses.filter(x => {
+    const matchQ = !q || x.title.toLowerCase().includes(q) || x.category.toLowerCase().includes(q);
+    const matchC = cat === 'ALL' || x.category === cat;
+    return matchQ && matchC;
+  });
+  const sum = filtered.reduce((s, x) => s + Number(x.amount), 0);
+  document.getElementById('expFilteredSum').textContent = fmt(sum) + ' ₪ (' + filtered.length + ')';
+  const tbody = document.getElementById('expensesTableBody');
+  tbody.innerHTML = filtered.map((x, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><strong>${x.title}</strong></td>
+      <td><span class="tag">${x.category}</span></td>
+      <td class="num-cell" style="color:var(--danger)">${fmt(x.amount)} ₪</td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-secondary" onclick="openEdit('expenses', '${x.id}')">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('expenses', '${x.id}')">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderSales() {
+  const q = document.getElementById('salesSearch').value.trim().toLowerCase();
+  const crop = document.getElementById('salesCropFilter').value;
+  const filtered = appData.sales.filter(x => {
+    const matchQ = !q || x.crop.toLowerCase().includes(q) || x.date.includes(q);
+    const matchC = crop === 'ALL' || x.crop === crop;
+    return matchQ && matchC;
+  });
+  const sum = filtered.reduce((s, x) => s + Number(x.total), 0);
+  const kg = filtered.reduce((s, x) => s + Number(x.qty), 0);
+  document.getElementById('salesFilteredSum').textContent = fmt(sum) + ' ₪ | ' + fmt(kg) + ' كغ';
+  const tbody = document.getElementById('salesTableBody');
+  tbody.innerHTML = filtered.map(x => `
+    <tr>
+      <td><strong>${x.crop}</strong></td>
+      <td>${x.date}</td>
+      <td class="num-cell">${fmt(x.qty)} كغ</td>
+      <td class="num-cell">${fmt(x.price)}</td>
+      <td class="num-cell" style="color:var(--primary)">${fmt(x.total)} ₪</td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-secondary" onclick="openEdit('sales', '${x.id}')">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('sales', '${x.id}')">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderFundAndContrib() {
+  const cSum = appData.contributions.reduce((s, x) => s + Number(x.amount), 0);
+  document.getElementById('contribTableSum').textContent = fmt(cSum) + ' ₪';
+  document.getElementById('contribTableBody').innerHTML = appData.contributions.map(x => `
+    <tr>
+      <td><strong>${x.title}</strong></td>
+      <td class="num-cell" style="color:var(--purple)">${fmt(x.amount)} ₪</td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-secondary" onclick="openEdit('contributions', '${x.id}')">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('contributions', '${x.id}')">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+
+  const q = document.getElementById('fundSearch').value.trim().toLowerCase();
+  const filtered = appData.fund.filter(x => !q || x.title.toLowerCase().includes(q));
+  const fSum = filtered.reduce((s, x) => s + Number(x.amount), 0);
+  document.getElementById('fundTableSum').textContent = fmt(fSum) + ' ₪';
+  document.getElementById('fundTableBody').innerHTML = filtered.map((x, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><strong>${x.title}</strong></td>
+      <td class="num-cell" style="color:var(--primary)">${fmt(x.amount)} ₪</td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-secondary" onclick="openEdit('fund', '${x.id}')">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('fund', '${x.id}')">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderAll() {
+  renderDashboard();
+  renderExpenses();
+  renderSales();
+  renderFundAndContrib();
+}
+
+document.getElementById('expSearch').addEventListener('input', renderExpenses);
+document.getElementById('expCatFilter').addEventListener('change', renderExpenses);
+document.getElementById('salesSearch').addEventListener('input', renderSales);
+document.getElementById('salesCropFilter').addEventListener('change', renderSales);
+document.getElementById('fundSearch').addEventListener('input', renderFundAndContrib);
+
+// Delete & Edit
+function deleteItem(collection, id) {
+  if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
+  appData[collection] = appData[collection].filter(x => x.id !== id);
+  saveData();
+  showToast('تم الحذف وتحديث الأرصدة');
+}
+
+function openEdit(collection, id) {
+  const item = appData[collection].find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('editType').value = collection;
+  document.getElementById('editId').value = id;
+  const container = document.getElementById('editFieldsContainer');
+  if (collection === 'sales') {
+    document.getElementById('editModalTitle').textContent = 'تعديل عملية بيع (' + item.crop + ')';
+    container.innerHTML = `
+      <div class="form-group"><label>المحصول</label><input id="edCrop" class="form-control" value="${item.crop}" required /></div>
+      <div class="form-group"><label>التاريخ</label><input type="date" id="edDate" class="form-control" value="${item.date}" required /></div>
+      <div class="form-group"><label>الكمية (كغ)</label><input type="number" step="0.01" id="edQty" class="form-control" value="${item.qty}" required /></div>
+      <div class="form-group"><label>السعر (شيكل)</label><input type="number" step="0.01" id="edPrice" class="form-control" value="${item.price}" required /></div>
+    `;
+  } else {
+    document.getElementById('editModalTitle').textContent = 'تعديل البند';
+    container.innerHTML = `
+      <div class="form-group"><label>البيان</label><input id="edTitle" class="form-control" value="${item.title}" required /></div>
+      <div class="form-group"><label>المبلغ (شيكل)</label><input type="number" step="0.01" id="edAmount" class="form-control" value="${item.amount}" required /></div>
+      ${collection === 'expenses' ? `<div class="form-group"><label>التصنيف</label><input id="edCat" class="form-control" value="${item.category}" required /></div>` : ''}
+    `;
+  }
+  document.getElementById('editModalBackdrop').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModalBackdrop').classList.remove('open');
+}
+
+document.getElementById('editForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const col = document.getElementById('editType').value;
+  const id = document.getElementById('editId').value;
+  const item = appData[col].find(x => x.id === id);
+  if (!item) return;
+  if (col === 'sales') {
+    item.crop = document.getElementById('edCrop').value.trim();
+    item.date = document.getElementById('edDate').value;
+    item.qty = parseFloat(document.getElementById('edQty').value) || 0;
+    item.price = parseFloat(document.getElementById('edPrice').value) || 0;
+    item.total = Number((item.qty * item.price).toFixed(2));
+  } else {
+    item.title = document.getElementById('edTitle').value.trim();
+    item.amount = Number((parseFloat(document.getElementById('edAmount').value) || 0).toFixed(2));
+    if (col === 'expenses') item.category = document.getElementById('edCat').value.trim();
+  }
+  saveData();
+  closeEditModal();
+  showToast('تم حفظ التعديلات ✓');
+});
+
+// Export / Import / Reset (Android WebView safe)
+function triggerDownloadOrFallback(content, filename, mime) {
+  try {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) {}
+  // Also open fallback modal on mobile WebView where blob downloads may be restricted
+  if (window.Capacitor || /Android/i.test(navigator.userAgent)) {
+    document.getElementById('exportTextArea').value = content;
+    document.getElementById('exportModalBackdrop').classList.add('open');
+  } else {
+    showToast('تم تصدير الملف: ' + filename);
+  }
+}
+
+function exportCSV() {
+  let csv = '\uFEFFالقسم,البيان / المحصول,التصنيف / التاريخ,الكمية (كغ),السعر,المبلغ (شيكل)\n';
+  appData.fund.forEach(x => { csv += `مقبوضات الصندوق,"${x.title}",${x.date},,,${x.amount}\n`; });
+  appData.contributions.forEach(x => { csv += `مساهمة شخصية,"${x.title}",${x.date},,,${x.amount}\n`; });
+  appData.expenses.forEach(x => { csv += `مصاريف,"${x.title}","${x.category}",,,${x.amount}\n`; });
+  appData.sales.forEach(x => { csv += `مبيعات,"${x.crop}",${x.date},${x.qty},${x.price},${x.total}\n`; });
+  triggerDownloadOrFallback(csv, 'SPARK_Farm_Report.csv', 'text/csv;charset=utf-8;');
+}
+
+function exportJSON() {
+  const jsonStr = JSON.stringify(appData, null, 2);
+  triggerDownloadOrFallback(jsonStr, 'SPARK_Farm_Backup.json', 'application/json');
+}
+
+function copyExportText() {
+  const ta = document.getElementById('exportTextArea');
+  ta.select();
+  document.execCommand('copy');
+  showToast('تم النسخ إلى الحافظة ✓');
+}
+
+function shareExportText() {
+  const text = document.getElementById('exportTextArea').value;
+  if (navigator.share) {
+    navigator.share({ title: 'تقرير المشروع الزراعي SPARK', text }).catch(() => {});
+  } else {
+    copyExportText();
+  }
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.sales) && Array.isArray(parsed.expenses) && Array.isArray(parsed.fund)) {
+        if (!Array.isArray(parsed.contributions)) parsed.contributions = [];
+        appData = parsed;
+        saveData();
+        showToast('تم استيراد النسخة الاحتياطية بنجاح ✓');
+      } else {
+        alert('صيغة الملف غير صحيحة.');
+      }
+    } catch (err) {
+      alert('تعذر قراءة ملف JSON.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetToDefault() {
+  if (!confirm('سيتم استعادة البيانات الأصلية المعتمدة للمشروع وحذف أي إضافات جديدة. هل تريد المتابعة؟')) return;
+  appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveData();
+  showToast('تمت استعادة البيانات الأصلية ✓');
+}
+
+renderAll();
+</script>
+</body>
+</html>
